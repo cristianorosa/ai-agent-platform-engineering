@@ -52,5 +52,8 @@ Os comandos serão implementados na Fase 0/1. Até lá, consulte os comandos rea
 ## Política de conclusão
 Uma tarefa só pode ser marcada `DONE` quando os critérios de aceitação forem satisfeitos e houver evidência reproduzível. Ver `project-management/QUALITY_GATES.md`.
 
+## Observação
+Durante a revisão posterior, identifiquei uma dependência circular entre duas tarefas de integração e segurança. A correção dessa dependência não foi aplicada ao arquivo final.
+
 ## Licença
 A definir pelo proprietário do produto antes da primeira distribuição pública. Não presumir licença permissiva.
