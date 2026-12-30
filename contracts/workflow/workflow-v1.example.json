@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "workflow_id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "Support Triage",
+  "description": "Example workflow",
+  "nodes": [
+    {
+      "id": "trigger",
+      "type": "trigger.webhook",
+      "type_version": "1.0.0",
+      "position": {
+        "x": 100,
+        "y": 200
+      },
+      "config": {
+        "method": "POST",
+        "path": "/triage"
+      }
+    },
+    {
+      "id": "classify",
+      "type": "ai.llm_structured",
+      "type_version": "1.0.0",
+      "position": {
+        "x": 400,
+        "y": 200
+      },
+      "config": {
+        "provider_ref": "provider-default",
+        "model": "configured-model",
+        "system_prompt": "Classify the support request.",
+        "input_mapping": "{{trigger.body.message}}"
+      }
+    },
+    {
+      "id": "route",
+      "type": "logic.if_else",
+      "type_version": "1.0.0",
+      "position": {
+        "x": 700,
+        "y": 200
+      },
+      "config": {
+        "expression": "classify.output.category == 'CANCELAMENTO'"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "trigger",
+      "source_handle": "output",
+      "target": "classify",
+      "target_handle": "input"
+    },
+    {
+      "id": "e2",
+      "source": "classify",
+      "source_handle": "output",
+      "target": "route",
+      "target_handle": "input"
+    }
+  ],
+  "settings": {
+    "max_steps": 50,
+    "timeout_ms": 300000,
+    "max_concurrency": 5,
+    "max_cost_usd": 1.0
+  }
+}

@@ -1,0 +1,8 @@
+FROM rust:stable-bookworm AS builder
+WORKDIR /src
+COPY . .
+RUN cargo build --release -p platform-worker
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=builder /src/target/release/platform-worker /app/worker
+USER nonroot:nonroot
+ENTRYPOINT ["/app/worker"]

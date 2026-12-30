@@ -1,0 +1,58 @@
+{
+  "project": "AI Agent Platform",
+  "status": "PLANNED",
+  "baseline_created": true,
+  "phases": [
+    {
+      "id": "PH-00",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-01",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-02",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-03",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-04",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-05",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-06",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-07",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-08",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-09",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-10",
+      "status": "TODO"
+    },
+    {
+      "id": "PH-11",
+      "status": "TODO"
+    }
+  ],
+  "tasks": {},
+  "last_updated": null,
+  "rule": "Never mark DONE without acceptance evidence."
+}

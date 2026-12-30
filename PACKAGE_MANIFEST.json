@@ -1,0 +1,8 @@
+{
+  "name": "ai-agent-platform-engineering-pack",
+  "version": "1.0.0",
+  "created": "2026-12-30",
+  "artifact_count": 103,
+  "tasks": 38,
+  "description": "Engineering execution pack for AI agent orchestration and observability platform."
+}

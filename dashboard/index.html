@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Agent Platform — Project Control Center</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--muted:#91a0ba;--text:#e8eefb;--line:#26344f;--blue:#6ea8fe;--green:#49c99a;--amber:#f4bd62;--red:#f47777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+header{padding:26px 4vw;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#101b35,#111629)}
+h1{font-size:clamp(22px,3vw,34px);margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}p{color:var(--muted);margin:4px 0}
+main{max-width:1500px;margin:auto;padding:24px 4vw}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.metric{font-size:28px;font-weight:700}.muted{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input,select,button{background:#0d1528;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+input{min-width:220px}button{cursor:pointer}button:hover{border-color:var(--blue)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.pill{border-radius:99px;padding:3px 8px;font-size:11px;background:#26344f}.TODO{color:var(--muted)}.IN_PROGRESS{color:var(--blue)}.REVIEW{color:var(--amber)}.BLOCKED{color:var(--red)}.DONE{color:var(--green)}
+.bar{height:9px;background:#25314a;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);width:0}
+.phase{display:grid;grid-template-columns:90px 1fr 70px;gap:12px;align-items:center;margin:10px 0}
+.small{font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap}.task-title{font-weight:600}
+footer{padding:20px 4vw;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}table{font-size:12px}th:nth-child(4),td:nth-child(4){display:none}}
+</style></head>
+<body>
+<header><h1>AI Agent Platform</h1><p>Project Control Center · acompanhamento local do pacote de engenharia</p></header>
+<main>
+<section class="grid">
+<div class="card"><p>Tarefas totais</p><div class="metric" id="total">0</div></div>
+<div class="card"><p>Concluídas</p><div class="metric" id="done">0</div></div>
+<div class="card"><p>Em andamento</p><div class="metric" id="progress">0</div></div>
+<div class="card"><p>Bloqueadas</p><div class="metric" id="blocked">0</div></div>
+</section>
+<section class="card"><h2>Progresso geral</h2><div class="bar"><i id="overall"></i></div><p id="overallText" class="small"></p></section>
+<section class="card"><h2>Progresso por fase</h2><div id="phases"></div></section>
+<section class="card">
+<h2>Backlog de tarefas</h2>
+<div class="toolbar">
+<input id="search" placeholder="Buscar ID, tarefa ou agente">
+<select id="phaseFilter"><option value="">Todas as fases</option></select>
+<select id="statusFilter"><option value="">Todos os status</option><option>TODO</option><option>READY</option><option>IN_PROGRESS</option><option>REVIEW</option><option>BLOCKED</option><option>DONE</option></select>
+<button id="export">Exportar status JSON</button><button id="reset">Restaurar baseline</button>
+</div>
+<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Tarefa</th><th>Agente</th><th>Dependências</th><th>Prioridade</th><th>Status</th></tr></thead><tbody id="taskRows"></tbody></table></div>
+<p class="small">As alterações são salvas no armazenamento local deste navegador. Exporte o JSON e atualize o repositório/PROJECT_STATUS.json para compartilhar o estado com os agentes.</p>
+</section>
+<section class="card"><h2>Regras de governança</h2><ul class="muted"><li>Não marcar DONE sem evidências e aprovação do gate.</li><li>Dependências devem estar concluídas antes de iniciar uma tarefa.</li><li>Contratos compartilhados só mudam via ADR.</li><li>Mocks não substituem integrações reais em produção.</li><li>Falhas críticas de segurança bloqueiam release.</li></ul></section>
+</main>
+<footer>AI Agent Platform · Engineering Execution Pack · Dashboard offline, sem backend.</footer>
+<script>
+const baseline = [{"id": "TASK-0001", "title": "Baseline do monorepo e padrões", "phase": "PH-00", "agent": "AG-01", "priority": "P0", "deps": [], "status": "TODO"}, {"id": "TASK-0002", "title": "Contratos JSON Schema v1", "phase": "PH-00", "agent": "AG-01", "priority": "P0", "deps": ["TASK-0001"], "status": "TODO"}, {"id": "TASK-0003", "title": "ADR e threat model inicial", "phase": "PH-00", "agent": "AG-01", "priority": "P0", "deps": ["TASK-0001"], "status": "TODO"}, {"id": "TASK-0101", "title": "Axum server e configuração", "phase": "PH-01", "agent": "AG-02", "priority": "P0", "deps": ["TASK-0001"], "status": "TODO"}, {"id": "TASK-0102", "title": "PostgreSQL e migrations", "phase": "PH-01", "agent": "AG-02", "priority": "P0", "deps": ["TASK-0001"], "status": "TODO"}, {"id": "TASK-0103", "title": "Identity, workspace e RBAC", "phase": "PH-01", "agent": "AG-02", "priority": "P0", "deps": ["TASK-0002", "TASK-0102"], "status": "TODO"}, {"id": "TASK-0104", "title": "Docker Compose de desenvolvimento", "phase": "PH-01", "agent": "AG-12", "priority": "P0", "deps": ["TASK-0101", "TASK-0102"], "status": "TODO"}, {"id": "TASK-0201", "title": "Workflow domain e storage", "phase": "PH-02", "agent": "AG-02", "priority": "P0", "deps": ["TASK-0002", "TASK-0102"], "status": "TODO"}, {"id": "TASK-0202", "title": "Graph validator", "phase": "PH-02", "agent": "AG-03", "priority": "P0", "deps": ["TASK-0002", "TASK-0201"], "status": "TODO"}, {"id": "TASK-0203", "title": "Workflow publish/import/export", "phase": "PH-02", "agent": "AG-02", "priority": "P1", "deps": ["TASK-0201", "TASK-0202"], "status": "TODO"}, {"id": "TASK-0301", "title": "Node SDK e registry", "phase": "PH-03", "agent": "AG-04", "priority": "P0", "deps": ["TASK-0002", "TASK-0202"], "status": "TODO"}, {"id": "TASK-0302", "title": "Execution state machine", "phase": "PH-03", "agent": "AG-04", "priority": "P0", "deps": ["TASK-0301", "TASK-0102"], "status": "TODO"}, {"id": "TASK-0303", "title": "Scheduler e DAG executor", "phase": "PH-03", "agent": "AG-04", "priority": "P0", "deps": ["TASK-0302"], "status": "TODO"}, {"id": "TASK-0304", "title": "Retry, timeout, budgets e cancel", "phase": "PH-03", "agent": "AG-04", "priority": "P0", "deps": ["TASK-0303"], "status": "TODO"}, {"id": "TASK-0305", "title": "Checkpoint e crash recovery", "phase": "PH-03", "agent": "AG-04", "priority": "P0", "deps": ["TASK-0303", "TASK-0302"], "status": "TODO"}, {"id": "TASK-0401", "title": "Frontend foundation", "phase": "PH-04", "agent": "AG-08", "priority": "P0", "deps": ["TASK-0002"], "status": "TODO"}, {"id": "TASK-0402", "title": "Canvas e node catalog", "phase": "PH-04", "agent": "AG-08", "priority": "P0", "deps": ["TASK-0401", "TASK-0202"], "status": "TODO"}, {"id": "TASK-0403", "title": "Properties, autosave e version UI", "phase": "PH-04", "agent": "AG-08", "priority": "P1", "deps": ["TASK-0402", "TASK-0203"], "status": "TODO"}, {"id": "TASK-0501", "title": "Provider abstraction e OpenAI", "phase": "PH-05", "agent": "AG-05", "priority": "P0", "deps": ["TASK-0301", "TASK-0303"], "status": "TODO"}, {"id": "TASK-0502", "title": "Anthropic, Gemini e Ollama", "phase": "PH-05", "agent": "AG-05", "priority": "P1", "deps": ["TASK-0501"], "status": "TODO"}, {"id": "TASK-0503", "title": "HTTP tool com SSRF controls", "phase": "PH-05", "agent": "AG-05", "priority": "P0", "deps": ["TASK-0301", "TASK-0010"], "status": "TODO"}, {"id": "TASK-0504", "title": "MCP client e tool policy", "phase": "PH-05", "agent": "AG-06", "priority": "P1", "deps": ["TASK-0301", "TASK-0010"], "status": "TODO"}, {"id": "TASK-0601", "title": "Branching e loop nodes", "phase": "PH-06", "agent": "AG-04", "priority": "P0", "deps": ["TASK-0303", "TASK-0202"], "status": "TODO"}, {"id": "TASK-0602", "title": "Human approval e resume", "phase": "PH-06", "agent": "AG-04", "priority": "P0", "deps": ["TASK-0305", "TASK-0103"], "status": "TODO"}, {"id": "TASK-0701", "title": "Event model e SSE", "phase": "PH-07", "agent": "AG-10", "priority": "P0", "deps": ["TASK-0302", "TASK-0101"], "status": "TODO"}, {"id": "TASK-0702", "title": "Trace inspector e métricas", "phase": "PH-07", "agent": "AG-10", "priority": "P1", "deps": ["TASK-0701", "TASK-0402"], "status": "TODO"}, {"id": "TASK-0801", "title": "Document ingestion pipeline", "phase": "PH-08", "agent": "AG-07", "priority": "P1", "deps": ["TASK-0102"], "status": "TODO"}, {"id": "TASK-0802", "title": "Embeddings, pgvector e retriever", "phase": "PH-08", "agent": "AG-07", "priority": "P1", "deps": ["TASK-0801", "TASK-0501"], "status": "TODO"}, {"id": "TASK-0803", "title": "Conversation and persistent memory", "phase": "PH-08", "agent": "AG-07", "priority": "P1", "deps": ["TASK-0102", "TASK-0301"], "status": "TODO"}, {"id": "TASK-0901", "title": "Credential vault e key rotation", "phase": "PH-09", "agent": "AG-11", "priority": "P0", "deps": ["TASK-0102", "TASK-0103"], "status": "TODO"}, {"id": "TASK-0902", "title": "Sandbox e security hardening", "phase": "PH-09", "agent": "AG-11", "priority": "P0", "deps": ["TASK-0301", "TASK-0503"], "status": "TODO"}, {"id": "TASK-1001", "title": "Production containers e embedded assets", "phase": "PH-10", "agent": "AG-12", "priority": "P1", "deps": ["TASK-0401", "TASK-0104"], "status": "TODO"}, {"id": "TASK-1002", "title": "Backup, restore e upgrade", "phase": "PH-10", "agent": "AG-12", "priority": "P0", "deps": ["TASK-0102", "TASK-0305"], "status": "TODO"}, {"id": "TASK-1003", "title": "Kubernetes Helm deployment", "phase": "PH-10", "agent": "AG-12", "priority": "P2", "deps": ["TASK-1001"], "status": "TODO"}, {"id": "TASK-1101", "title": "E2E critical journeys", "phase": "PH-11", "agent": "AG-13", "priority": "P0", "deps": ["TASK-0403", "TASK-0501", "TASK-0701"], "status": "TODO"}, {"id": "TASK-1102", "title": "Load, soak and recovery suite", "phase": "PH-11", "agent": "AG-14", "priority": "P0", "deps": ["TASK-0305", "TASK-0702"], "status": "TODO"}, {"id": "TASK-1103", "title": "Security verification", "phase": "PH-11", "agent": "AG-11", "priority": "P0", "deps": ["TASK-0901", "TASK-0902"], "status": "TODO"}, {"id": "TASK-1104", "title": "Docs and release certification", "phase": "PH-11", "agent": "AG-16", "priority": "P0", "deps": ["TASK-1002", "TASK-1101", "TASK-1102", "TASK-1103"], "status": "TODO"}];
+const key='ai-agent-platform-project-status-v1';
+let tasks;
+try{tasks=JSON.parse(localStorage.getItem(key))||structuredClone(baseline)}catch(e){tasks=structuredClone(baseline)}
+const phases=[...new Set(tasks.map(t=>t.phase))].sort();
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(key,JSON.stringify(tasks));render()}
+function render(){
+ const total=tasks.length,done=tasks.filter(t=>t.status==='DONE').length,prog=tasks.filter(t=>t.status==='IN_PROGRESS').length,blocked=tasks.filter(t=>t.status==='BLOCKED').length;
+ $('total').textContent=total;$('done').textContent=done;$('progress').textContent=prog;$('blocked').textContent=blocked;
+ $('overall').style.width=(total?done/total*100:0)+'%';$('overallText').textContent=`${done} de ${total} tarefas concluídas (${total?Math.round(done/total*100):0}%).`;
+ $('phases').innerHTML=phases.map(p=>{let a=tasks.filter(t=>t.phase===p),d=a.filter(t=>t.status==='DONE').length;return `<div class="phase"><b>${p}</b><div><div class="bar"><i style="width:${a.length?d/a.length*100:0}%"></i></div><span class="small muted">${d}/${a.length} concluídas</span></div><span>${a.length?Math.round(d/a.length*100):0}%</span></div>`}).join('');
+ const q=$('search').value.toLowerCase(),ph=$('phaseFilter').value,st=$('statusFilter').value;
+ $('taskRows').innerHTML=tasks.filter(t=>(!q||[t.id,t.title,t.agent].join(' ').toLowerCase().includes(q))&&(!ph||t.phase===ph)&&(!st||t.status===st)).map(t=>`<tr><td><code>${t.id}</code></td><td><span class="task-title">${t.title}</span></td><td>${t.agent}</td><td class="small muted">${t.deps.join(', ')||'—'}</td><td>${t.priority}</td><td><select data-id="${t.id}" class="status ${t.status}">${['TODO','READY','IN_PROGRESS','REVIEW','BLOCKED','DONE'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('');
+ document.querySelectorAll('.status').forEach(el=>el.addEventListener('change',e=>{let t=tasks.find(x=>x.id===e.target.dataset.id);t.status=e.target.value;save()}));
+}
+phases.forEach(p=>$('phaseFilter').insertAdjacentHTML('beforeend',`<option>${p}</option>`));
+['search','phaseFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({project:'AI Agent Platform',tasks,last_updated:new Date().toISOString()},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='project-status-export.json';a.click();URL.revokeObjectURL(a.href)};
+$('reset').onclick=()=>{if(confirm('Restaurar todos os status para TODO?')){tasks=structuredClone(baseline);save()}};
+render();
+</script></body></html>

@@ -1,0 +1,25 @@
+# Template: production values must come from secret manager/environment.
+services:
+  server:
+    image: ${PLATFORM_SERVER_IMAGE:?set immutable image reference}
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?required}
+    ports: ["8080:8080"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD", "/app/server", "healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    image: ${PLATFORM_WORKER_IMAGE:?set immutable image reference}
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?required}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]

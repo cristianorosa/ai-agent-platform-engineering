@@ -1,0 +1,11 @@
+# Build-stage template. Pin base image by digest in release pipeline.
+FROM rust:stable-bookworm AS builder
+WORKDIR /src
+COPY . .
+RUN cargo build --release -p platform-server
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=builder /src/target/release/platform-server /app/server
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/app/server"]

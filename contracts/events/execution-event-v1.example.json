@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "01900000-0000-7000-8000-000000000001",
+  "tenant_id": "tenant-example",
+  "execution_id": "execution-example",
+  "workflow_version_id": "version-example",
+  "sequence": 1,
+  "event_type": "execution.started",
+  "occurred_at": "2026-12-30T12:00:00Z",
+  "payload": {
+    "status": "running"
+  }
+}
